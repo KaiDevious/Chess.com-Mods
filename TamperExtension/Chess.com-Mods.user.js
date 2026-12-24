@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chess.com Mods
 // @namespace    https://github.com/KaiDevious/Chess.com-Mods
-// @version      0.4.0
+// @version      0.5.0
 // @description  Unified Chess.com Mods manager and module loader.
 // @match        https://www.chess.com/*
 // @match        https://chess.com/*
@@ -310,12 +310,17 @@
     x_hideRatings:false,x_hideMoveList:false,x_compactMoveList:false,x_highContrast:false,x_colorAssist:false,
     x_boardBorder:false,x_boardShadow:false,x_lastMoveGlow:false,x_checkGlow:false,x_bigClock:false,
     x_hideTopNav:false,x_hideFooter:false,x_hideNotifications:false,x_hideEval:false,x_hideOpening:false,
-    x_reduceMotion:false,x_dimBackground:false,x_hideFriends:false,x_hideChallenges:false,x_focusClock:false
+    x_reduceMotion:false,x_dimBackground:false,x_hideFriends:false,x_hideChallenges:false,x_focusClock:false,
+    x3_board_zoom_in:false,x3_board_zoom_out:false,x3_board_rounded_corners:false,x3_board_grayscale:false,x3_board_warm_tone:false,x3_board_cool_tone:false,x3_board_soft_focus:false,x3_board_edge_glow:false,x3_board_matte_finish:false,x3_board_pixel_grid:false,x3_piece_drop_shadow:false,x3_piece_brightness:false,x3_piece_contrast:false,x3_piece_saturation:false,x3_piece_grayscale:false,x3_piece_outline:false,x3_piece_glow:false,x3_piece_smoothness:false,x3_piece_transparency:false,x3_piece_scale:false,x3_hide_game_sidebar:false,x3_hide_game_header:false,x3_hide_bottom_bar:false,x3_hide_player_names:false,x3_hide_country_flags:false,x3_hide_captured_pieces:false,x3_hide_game_controls:false,x3_hide_spectator_count:false,x3_hide_rating_change:false,x3_hide_tournament_info:false,x3_hide_social_buttons:false,x3_hide_shop_promos:false,x3_hide_membership_promos:false,x3_hide_daily_puzzle_promo:false,x3_hide_lessons_promo:false,x3_hide_event_banners:false,x3_hide_cookie_banner:false,x3_hide_app_install_banner:false,x3_hide_video_panels:false,x3_hide_commentary:false,x3_hide_opening_explorer:false,x3_hide_analysis_panel:false,x3_hide_game_review_panel:false,x3_hide_puzzle_panel:false,x3_hide_coach_marks:false,x3_hide_tooltips:false,x3_hide_popovers:false,x3_hide_chat_timestamps:false,x3_hide_chat_reactions:false,x3_compact_game_header:false,x3_compact_player_panels:false,x3_compact_buttons:false,x3_compact_cards:false,x3_compact_chat:false,x3_compact_sidebar:false,x3_compact_move_rows:false,x3_compact_notifications:false,x3_compact_dialogs:false,x3_compact_menus:false,x3_large_player_names:false,x3_large_move_notation:false,x3_large_captured_pieces:false,x3_large_buttons:false,x3_large_chat_text:false,x3_large_notifications:false,x3_large_dialog_text:false,x3_large_board_coordinates:false,x3_large_opening_label:false,x3_large_clock_digits:false,x3_dim_side_panels:false,x3_dim_player_panels:false,x3_dim_chat_panel:false,x3_dim_move_list:false,x3_dim_header:false,x3_dim_footer:false,x3_dim_ads:false,x3_dim_notifications:false,x3_blur_background_panels:false,x3_blur_player_avatars:false,x3_blur_chat_avatars:false,x3_board_hover_highlight:false,x3_board_active_outline:false,x3_board_pointer_cursor:false,x3_board_disable_selection:false,x3_board_disable_drag_image:false,x3_soft_interface_borders:false,x3_sharper_interface_text:false,x3_calm_interface_colors:false,x3_warm_interface_colors:false,x3_cool_interface_colors:false,x3_transparent_side_panels:false,x3_transparent_header:false,x3_transparent_chat:false,x3_no_button_animations:false,x3_no_hover_effects:false,x3_no_image_animations:false
   };
   let features={...featureDefaults};
   try{features={...featureDefaults,...JSON.parse(localStorage.getItem("cm-major-features-v1")||"{}")};}catch{}
   const saveFeatures=()=>localStorage.setItem("cm-major-features-v1",JSON.stringify(features));
   let autoGameTimer=0, lastAutoGameKey="";
+  const extendedFeatureStyle=document.createElement("style");
+  extendedFeatureStyle.id="cm-extended-feature-styles";
+  extendedFeatureStyle.textContent="html.cm-x3_board_zoom_in wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_zoom_out wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_rounded_corners wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_grayscale wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_warm_tone wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_cool_tone wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_soft_focus wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_edge_glow wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_matte_finish wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_pixel_grid wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_piece_drop_shadow wc-chess-board piece, chess-board piece{filter:drop-shadow(0 1px 2px #0008)!important}\nhtml.cm-x3_piece_brightness wc-chess-board piece, chess-board piece{filter:drop-shadow(0 1px 2px #0008)!important}\nhtml.cm-x3_piece_contrast wc-chess-board piece, chess-board piece{filter:drop-shadow(0 1px 2px #0008)!important}\nhtml.cm-x3_piece_saturation wc-chess-board piece, chess-board piece{filter:drop-shadow(0 1px 2px #0008)!important}\nhtml.cm-x3_piece_grayscale wc-chess-board piece, chess-board piece{filter:drop-shadow(0 1px 2px #0008)!important}\nhtml.cm-x3_piece_outline wc-chess-board piece, chess-board piece{filter:drop-shadow(0 1px 2px #0008)!important}\nhtml.cm-x3_piece_glow wc-chess-board piece, chess-board piece{filter:drop-shadow(0 1px 2px #0008)!important}\nhtml.cm-x3_piece_smoothness wc-chess-board piece, chess-board piece{filter:drop-shadow(0 1px 2px #0008)!important}\nhtml.cm-x3_piece_transparency wc-chess-board piece, chess-board piece{filter:drop-shadow(0 1px 2px #0008)!important}\nhtml.cm-x3_piece_scale wc-chess-board piece, chess-board piece{filter:drop-shadow(0 1px 2px #0008)!important}\nhtml.cm-x3_hide_game_sidebar [class*=sidebar], .sidebar{display:none!important}\nhtml.cm-x3_hide_game_header header{display:none!important}\nhtml.cm-x3_hide_bottom_bar [class*=panel], [class*=card]{display:none!important}\nhtml.cm-x3_hide_player_names [class*=player]{display:none!important}\nhtml.cm-x3_hide_country_flags [class*=panel], [class*=card]{display:none!important}\nhtml.cm-x3_hide_captured_pieces [class*=captured]{display:none!important}\nhtml.cm-x3_hide_game_controls [class*=game-controls]{display:none!important}\nhtml.cm-x3_hide_spectator_count [class*=spectator]{display:none!important}\nhtml.cm-x3_hide_rating_change [class*=rating]{display:none!important}\nhtml.cm-x3_hide_tournament_info [class*=tournament]{display:none!important}\nhtml.cm-x3_hide_social_buttons button{display:none!important}\nhtml.cm-x3_hide_shop_promos [class*=panel], [class*=card]{display:none!important}\nhtml.cm-x3_hide_membership_promos [class*=panel], [class*=card]{display:none!important}\nhtml.cm-x3_hide_daily_puzzle_promo [class*=puzzle]{display:none!important}\nhtml.cm-x3_hide_lessons_promo [class*=panel], [class*=card]{display:none!important}\nhtml.cm-x3_hide_event_banners [class*=event]{display:none!important}\nhtml.cm-x3_hide_cookie_banner [class*=cookie]{display:none!important}\nhtml.cm-x3_hide_app_install_banner [class*=panel], [class*=card]{display:none!important}\nhtml.cm-x3_hide_video_panels [class*=video]{display:none!important}\nhtml.cm-x3_hide_commentary [class*=commentary]{display:none!important}\nhtml.cm-x3_hide_opening_explorer [class*=opening]{display:none!important}\nhtml.cm-x3_hide_analysis_panel [class*=analysis]{display:none!important}\nhtml.cm-x3_hide_game_review_panel [class*=review]{display:none!important}\nhtml.cm-x3_hide_puzzle_panel [class*=puzzle]{display:none!important}\nhtml.cm-x3_hide_coach_marks [class*=panel], [class*=card]{display:none!important}\nhtml.cm-x3_hide_tooltips [role=tooltip]{display:none!important}\nhtml.cm-x3_hide_popovers [class*=popover]{display:none!important}\nhtml.cm-x3_hide_chat_timestamps [class*=chat]{display:none!important}\nhtml.cm-x3_hide_chat_reactions [class*=chat]{display:none!important}\nhtml.cm-x3_compact_game_header header{padding:4px!important;gap:4px!important}\nhtml.cm-x3_compact_player_panels [class*=player]{padding:4px!important;gap:4px!important}\nhtml.cm-x3_compact_buttons button{padding:4px!important;gap:4px!important}\nhtml.cm-x3_compact_cards [class*=panel], [class*=card]{padding:4px!important;gap:4px!important}\nhtml.cm-x3_compact_chat [class*=chat]{padding:4px!important;gap:4px!important}\nhtml.cm-x3_compact_sidebar [class*=sidebar], .sidebar{padding:4px!important;gap:4px!important}\nhtml.cm-x3_compact_move_rows [class*=move-list], [class*=notation]{padding:4px!important;gap:4px!important}\nhtml.cm-x3_compact_notifications [class*=notification]{padding:4px!important;gap:4px!important}\nhtml.cm-x3_compact_dialogs [role=dialog]{padding:4px!important;gap:4px!important}\nhtml.cm-x3_compact_menus [class*=panel], [class*=card]{padding:4px!important;gap:4px!important}\nhtml.cm-x3_large_player_names [class*=player]{font-size:1.12em!important}\nhtml.cm-x3_large_move_notation [class*=move-list], [class*=notation]{font-size:1.12em!important}\nhtml.cm-x3_large_captured_pieces [class*=captured]{font-size:1.12em!important}\nhtml.cm-x3_large_buttons button{font-size:1.12em!important}\nhtml.cm-x3_large_chat_text [class*=chat]{font-size:1.12em!important}\nhtml.cm-x3_large_notifications [class*=notification]{font-size:1.12em!important}\nhtml.cm-x3_large_dialog_text [role=dialog]{font-size:1.12em!important}\nhtml.cm-x3_large_board_coordinates [class*=panel], [class*=card]{font-size:1.12em!important}\nhtml.cm-x3_large_opening_label [class*=opening]{font-size:1.12em!important}\nhtml.cm-x3_large_clock_digits [class*=clock]{font-size:1.12em!important}\nhtml.cm-x3_dim_side_panels [class*=panel], [class*=card]{opacity:.42!important}\nhtml.cm-x3_dim_player_panels [class*=player]{opacity:.42!important}\nhtml.cm-x3_dim_chat_panel [class*=chat]{opacity:.42!important}\nhtml.cm-x3_dim_move_list [class*=move-list], [class*=notation]{opacity:.42!important}\nhtml.cm-x3_dim_header header{opacity:.42!important}\nhtml.cm-x3_dim_footer footer{opacity:.42!important}\nhtml.cm-x3_dim_ads [class*=ad]{opacity:.42!important}\nhtml.cm-x3_dim_notifications [class*=notification]{opacity:.42!important}\nhtml.cm-x3_blur_background_panels [class*=panel], [class*=card]{filter:blur(1.5px)!important}\nhtml.cm-x3_blur_player_avatars [class*=player]{filter:blur(1.5px)!important}\nhtml.cm-x3_blur_chat_avatars [class*=chat]{filter:blur(1.5px)!important}\nhtml.cm-x3_board_hover_highlight wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_active_outline wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_pointer_cursor wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_disable_selection wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_board_disable_drag_image wc-chess-board, chess-board{outline:2px solid rgba(80,180,255,.45)!important}\nhtml.cm-x3_soft_interface_borders [class*=panel], [class*=card]{border-color:rgba(130,180,220,.35)!important}\nhtml.cm-x3_sharper_interface_text [class*=panel], [class*=card]{text-shadow:0 0 .01px currentColor!important}\nhtml.cm-x3_calm_interface_colors [class*=panel], [class*=card]{filter:saturate(.78)!important}\nhtml.cm-x3_warm_interface_colors [class*=panel], [class*=card]{filter:sepia(.12)!important}\nhtml.cm-x3_cool_interface_colors [class*=panel], [class*=card]{filter:hue-rotate(8deg)!important}\nhtml.cm-x3_transparent_side_panels [class*=panel], [class*=card]{background:rgba(20,25,30,.45)!important;backdrop-filter:blur(12px)!important}\nhtml.cm-x3_transparent_header header{background:rgba(20,25,30,.45)!important;backdrop-filter:blur(12px)!important}\nhtml.cm-x3_transparent_chat [class*=chat]{background:rgba(20,25,30,.45)!important;backdrop-filter:blur(12px)!important}\nhtml.cm-x3_no_button_animations button{animation:none!important;transition:none!important}\nhtml.cm-x3_no_hover_effects [class*=panel], [class*=card]{animation:none!important;transition:none!important}\nhtml.cm-x3_no_image_animations [class*=panel], [class*=card]{animation:none!important;transition:none!important}";
+  document.head.appendChild(extendedFeatureStyle);
   function applyFeatures(){
     document.documentElement.classList.toggle("cm-focus-mode",!!features.focus);
     document.documentElement.classList.toggle("cm-minimal-menu",!!features.minimal);
@@ -373,6 +378,102 @@
       ["modProfiles","Mod Profiles","Save or restore a named set of Chess Menu preferences.",'<div class="cm-inline-actions"><button class="cm-action" id="cm-save-profile">Save profile</button><button class="cm-action secondary" id="cm-load-profile">Load profile</button></div>',"tools"]
     ];
     const extraToggleSpecs=[
+      ["x3_board_zoom_in","Board Zoom In","Enable board zoom in display behavior."],
+      ["x3_board_zoom_out","Board Zoom Out","Enable board zoom out display behavior."],
+      ["x3_board_rounded_corners","Board Rounded Corners","Enable board rounded corners display behavior."],
+      ["x3_board_grayscale","Board Grayscale","Enable board grayscale display behavior."],
+      ["x3_board_warm_tone","Board Warm Tone","Enable board warm tone display behavior."],
+      ["x3_board_cool_tone","Board Cool Tone","Enable board cool tone display behavior."],
+      ["x3_board_soft_focus","Board Soft Focus","Enable board soft focus display behavior."],
+      ["x3_board_edge_glow","Board Edge Glow","Enable board edge glow display behavior."],
+      ["x3_board_matte_finish","Board Matte Finish","Enable board matte finish display behavior."],
+      ["x3_board_pixel_grid","Board Pixel Grid","Enable board pixel grid display behavior."],
+      ["x3_piece_drop_shadow","Piece Drop Shadow","Enable piece drop shadow display behavior."],
+      ["x3_piece_brightness","Piece Brightness","Enable piece brightness display behavior."],
+      ["x3_piece_contrast","Piece Contrast","Enable piece contrast display behavior."],
+      ["x3_piece_saturation","Piece Saturation","Enable piece saturation display behavior."],
+      ["x3_piece_grayscale","Piece Grayscale","Enable piece grayscale display behavior."],
+      ["x3_piece_outline","Piece Outline","Enable piece outline display behavior."],
+      ["x3_piece_glow","Piece Glow","Enable piece glow display behavior."],
+      ["x3_piece_smoothness","Piece Smoothness","Enable piece smoothness display behavior."],
+      ["x3_piece_transparency","Piece Transparency","Enable piece transparency display behavior."],
+      ["x3_piece_scale","Piece Scale","Enable piece scale display behavior."],
+      ["x3_hide_game_sidebar","Hide Game Sidebar","Enable hide game sidebar display behavior."],
+      ["x3_hide_game_header","Hide Game Header","Enable hide game header display behavior."],
+      ["x3_hide_bottom_bar","Hide Bottom Bar","Enable hide bottom bar display behavior."],
+      ["x3_hide_player_names","Hide Player Names","Enable hide player names display behavior."],
+      ["x3_hide_country_flags","Hide Country Flags","Enable hide country flags display behavior."],
+      ["x3_hide_captured_pieces","Hide Captured Pieces","Enable hide captured pieces display behavior."],
+      ["x3_hide_game_controls","Hide Game Controls","Enable hide game controls display behavior."],
+      ["x3_hide_spectator_count","Hide Spectator Count","Enable hide spectator count display behavior."],
+      ["x3_hide_rating_change","Hide Rating Change","Enable hide rating change display behavior."],
+      ["x3_hide_tournament_info","Hide Tournament Info","Enable hide tournament info display behavior."],
+      ["x3_hide_social_buttons","Hide Social Buttons","Enable hide social buttons display behavior."],
+      ["x3_hide_shop_promos","Hide Shop Promos","Enable hide shop promos display behavior."],
+      ["x3_hide_membership_promos","Hide Membership Promos","Enable hide membership promos display behavior."],
+      ["x3_hide_daily_puzzle_promo","Hide Daily Puzzle Promo","Enable hide daily puzzle promo display behavior."],
+      ["x3_hide_lessons_promo","Hide Lessons Promo","Enable hide lessons promo display behavior."],
+      ["x3_hide_event_banners","Hide Event Banners","Enable hide event banners display behavior."],
+      ["x3_hide_cookie_banner","Hide Cookie Banner","Enable hide cookie banner display behavior."],
+      ["x3_hide_app_install_banner","Hide App Install Banner","Enable hide app install banner display behavior."],
+      ["x3_hide_video_panels","Hide Video Panels","Enable hide video panels display behavior."],
+      ["x3_hide_commentary","Hide Commentary","Enable hide commentary display behavior."],
+      ["x3_hide_opening_explorer","Hide Opening Explorer","Enable hide opening explorer display behavior."],
+      ["x3_hide_analysis_panel","Hide Analysis Panel","Enable hide analysis panel display behavior."],
+      ["x3_hide_game_review_panel","Hide Game Review Panel","Enable hide game review panel display behavior."],
+      ["x3_hide_puzzle_panel","Hide Puzzle Panel","Enable hide puzzle panel display behavior."],
+      ["x3_hide_coach_marks","Hide Coach Marks","Enable hide coach marks display behavior."],
+      ["x3_hide_tooltips","Hide Tooltips","Enable hide tooltips display behavior."],
+      ["x3_hide_popovers","Hide Popovers","Enable hide popovers display behavior."],
+      ["x3_hide_chat_timestamps","Hide Chat Timestamps","Enable hide chat timestamps display behavior."],
+      ["x3_hide_chat_reactions","Hide Chat Reactions","Enable hide chat reactions display behavior."],
+      ["x3_compact_game_header","Compact Game Header","Enable compact game header display behavior."],
+      ["x3_compact_player_panels","Compact Player Panels","Enable compact player panels display behavior."],
+      ["x3_compact_buttons","Compact Buttons","Enable compact buttons display behavior."],
+      ["x3_compact_cards","Compact Cards","Enable compact cards display behavior."],
+      ["x3_compact_chat","Compact Chat","Enable compact chat display behavior."],
+      ["x3_compact_sidebar","Compact Sidebar","Enable compact sidebar display behavior."],
+      ["x3_compact_move_rows","Compact Move Rows","Enable compact move rows display behavior."],
+      ["x3_compact_notifications","Compact Notifications","Enable compact notifications display behavior."],
+      ["x3_compact_dialogs","Compact Dialogs","Enable compact dialogs display behavior."],
+      ["x3_compact_menus","Compact Menus","Enable compact menus display behavior."],
+      ["x3_large_player_names","Large Player Names","Enable large player names display behavior."],
+      ["x3_large_move_notation","Large Move Notation","Enable large move notation display behavior."],
+      ["x3_large_captured_pieces","Large Captured Pieces","Enable large captured pieces display behavior."],
+      ["x3_large_buttons","Large Buttons","Enable large buttons display behavior."],
+      ["x3_large_chat_text","Large Chat Text","Enable large chat text display behavior."],
+      ["x3_large_notifications","Large Notifications","Enable large notifications display behavior."],
+      ["x3_large_dialog_text","Large Dialog Text","Enable large dialog text display behavior."],
+      ["x3_large_board_coordinates","Large Board Coordinates","Enable large board coordinates display behavior."],
+      ["x3_large_opening_label","Large Opening Label","Enable large opening label display behavior."],
+      ["x3_large_clock_digits","Large Clock Digits","Enable large clock digits display behavior."],
+      ["x3_dim_side_panels","Dim Side Panels","Enable dim side panels display behavior."],
+      ["x3_dim_player_panels","Dim Player Panels","Enable dim player panels display behavior."],
+      ["x3_dim_chat_panel","Dim Chat Panel","Enable dim chat panel display behavior."],
+      ["x3_dim_move_list","Dim Move List","Enable dim move list display behavior."],
+      ["x3_dim_header","Dim Header","Enable dim header display behavior."],
+      ["x3_dim_footer","Dim Footer","Enable dim footer display behavior."],
+      ["x3_dim_ads","Dim Ads","Enable dim ads display behavior."],
+      ["x3_dim_notifications","Dim Notifications","Enable dim notifications display behavior."],
+      ["x3_blur_background_panels","Blur Background Panels","Enable blur background panels display behavior."],
+      ["x3_blur_player_avatars","Blur Player Avatars","Enable blur player avatars display behavior."],
+      ["x3_blur_chat_avatars","Blur Chat Avatars","Enable blur chat avatars display behavior."],
+      ["x3_board_hover_highlight","Board Hover Highlight","Enable board hover highlight display behavior."],
+      ["x3_board_active_outline","Board Active Outline","Enable board active outline display behavior."],
+      ["x3_board_pointer_cursor","Board Pointer Cursor","Enable board pointer cursor display behavior."],
+      ["x3_board_disable_selection","Board Disable Selection","Enable board disable selection display behavior."],
+      ["x3_board_disable_drag_image","Board Disable Drag Image","Enable board disable drag image display behavior."],
+      ["x3_soft_interface_borders","Soft Interface Borders","Enable soft interface borders display behavior."],
+      ["x3_sharper_interface_text","Sharper Interface Text","Enable sharper interface text display behavior."],
+      ["x3_calm_interface_colors","Calm Interface Colors","Enable calm interface colors display behavior."],
+      ["x3_warm_interface_colors","Warm Interface Colors","Enable warm interface colors display behavior."],
+      ["x3_cool_interface_colors","Cool Interface Colors","Enable cool interface colors display behavior."],
+      ["x3_transparent_side_panels","Transparent Side Panels","Enable transparent side panels display behavior."],
+      ["x3_transparent_header","Transparent Header","Enable transparent header display behavior."],
+      ["x3_transparent_chat","Transparent Chat","Enable transparent chat display behavior."],
+      ["x3_no_button_animations","No Button Animations","Enable no button animations display behavior."],
+      ["x3_no_hover_effects","No Hover Effects","Enable no hover effects display behavior."],
+      ["x3_no_image_animations","No Image Animations","Enable no image animations display behavior."],
       ["x_boardFlip","Board Flip","Rotate the board view 180 degrees."],
       ["x_hideChat","Hide Chat","Remove the chat panel from the game layout."],
       ["x_hideSidebar","Hide Sidebar","Hide secondary side panels."],
