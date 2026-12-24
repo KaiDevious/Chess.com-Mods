@@ -2,7 +2,7 @@
   "use strict";
   if (window.__CM_COACH_MARKER__) return;
   if (!/\/play\/(computer|bot)(\/|$)/i.test(location.pathname)) {
-    alert("Coach Move Marker only runs in Chess.com computer/bot games.");
+    alert("Move Mark only runs in Chess.com computer/bot games.");
     return;
   }
   window.__CM_COACH_MARKER__ = true;
@@ -117,9 +117,9 @@
     const fen=getFen(),playerColor=getPlayerColor();
     if(!fen||!playerColor){clearArrow();label.firstChild.textContent="Waiting for Chess.com bot game state…";return;}
     const turn=fen.split(" ")[1];
-    if(turn!==playerColor){clearArrow();label.firstChild.textContent="Coach is thinking…";lastFen=fen;return;}
+    if(turn!==playerColor){clearArrow();label.firstChild.textContent="AI is thinking…";lastFen=fen;return;}
     if(fen===lastFen&&overlay.childElementCount)return;
-    lastFen=fen;thinking=true;label.firstChild.textContent="Engine thinking…";
+    lastFen=fen;thinking=true;label.firstChild.textContent="AI is thinking…";
     setTimeout(()=>{
       if(closed)return;
       try{
@@ -128,7 +128,7 @@
           positionOverlay();drawArrow(move.from,move.to,playerColor);
           label.firstChild.textContent="Suggested: "+move.from+" → "+move.to+" · make the move yourself";
         }else{clearArrow();label.firstChild.textContent="No suggestion available for this position.";}
-      }catch(error){console.error("[Chess.com Mods] Coach marker error",error);label.firstChild.textContent="Could not analyze this position.";}
+      }catch(error){console.error("[Chess.com Mods] Move Mark error",error);label.firstChild.textContent="Could not analyze this position.";}
       thinking=false;
     },20);
   }
@@ -158,7 +158,7 @@
   }
   loadChess().then(()=>{
     if(closed)return;
-    game=new page.Chess();status.textContent="Coach marker ready · waiting for your turn";
+    game=new page.Chess();status.textContent="Move Mark ready · waiting for your turn";
     update();timer=setInterval(update,650);window.addEventListener("resize",positionOverlay);
   }).catch(error=>{if(!closed)status.textContent=error.message;});
 })();
