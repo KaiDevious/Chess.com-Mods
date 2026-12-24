@@ -4,7 +4,7 @@
   window.__CM_LOCAL_ENGINE_TEST__ = true;
 
   const addLibrary = () => new Promise((resolve, reject) => {
-    if (window.Chess) return resolve();
+    if (unsafeWindow.Chess) return resolve();
     const script = document.createElement("script");
     script.src = "https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js";
     script.onload = resolve;
@@ -131,7 +131,7 @@
 
   function reset() {
     if(running)return;
-    game=new Chess();plies=0;log=[];render();
+    game=new unsafeWindow.Chess();plies=0;log=[];render();
   }
 
   $("cm-et-start").addEventListener("click",()=>{if(running||plies>=5||game.game_over())return;running=true;render();timer=setTimeout(tick,1000+Math.floor(Math.random()*9001));});
