@@ -52,43 +52,50 @@
     return board.classList.contains("flipped")?"b":"w";
   }
 
-  const values={p:100,n:320,b:335,r:500,q:900,k:0};
-  function evaluate(g){
-    const matrix=g.board(); let score=0;
-    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-      const p=matrix[r][c]; if(!p)continue;
-      const sign=p.color==="w"?1:-1;
-      score+=sign*values[p.type];
-      if(p.type!=="k"){
-        const center=3.5-(Math.abs(3.5-r)+Math.abs(3.5-c))/2;
-        score+=sign*center*(p.type==="p"?5:p.type==="n"||p.type==="b"?9:2);
-      }
-    }
-    return score;
-  }
-  function search(g,depth,alpha,beta,maximizing){
-    if(depth===0||g.game_over())return evaluate(g);
-    const moves=g.moves();
-    if(maximizing){
-      let best=-Infinity;
-      for(const san of moves){g.move(san);best=Math.max(best,search(g,depth-1,alpha,beta,false));g.undo();alpha=Math.max(alpha,best);if(beta<=alpha)break;}
-      return best;
-    }
-    let best=Infinity;
-    for(const san of moves){g.move(san);best=Math.min(best,search(g,depth-1,alpha,beta,true));g.undo();beta=Math.min(beta,best);if(beta<=alpha)break;}
-    return best;
+  // Stockfish 19 single-threaded browser engine (GPL-3.0).
+  const ENGINE_BASE="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/";
+  const ENGINE_SCRIPT=ENGINE_BASE+"stockfish-19-single.js";
+  let engine=null,engineReady=null,pendingBestMove=null,engineResolve=null,engineReject=null;
+  function startEngine(){
+    if(engineReady)return engineReady;
+    engineReady=new Promise((resolve,reject)=>{
+      engineResolve=resolve;engineReject=reject;
+      const bootstrap="self.Module={locateFile:function(path){return "+JSON.stringify(ENGINE_BASE)+"+path;}};importScripts("+JSON.stringify(ENGINE_SCRIPT)+");";
+      try{
+        const workerUrl=URL.createObjectURL(new Blob([bootstrap],{type:"text/javascript"}));
+        engine=new Worker(workerUrl);URL.revokeObjectURL(workerUrl);
+        engine.onmessage=event=>{
+          const line=String(event.data||"").trim();
+          if(line==="uciok"){engine.postMessage("setoption name Threads value 1");engine.postMessage("setoption name Hash value 64");engine.postMessage("isready");}
+          else if(line==="readyok"){engineResolve?.();engineResolve=null;engineReject=null;}
+          else if(line.startsWith("bestmove ")){
+            const match=line.match(/^bestmove\s+(\S+)/),callback=pendingBestMove;pendingBestMove=null;
+            if(callback)callback(match&&match[1]!=="(none)"?match[1]:null);
+          }
+        };
+        engine.onerror=event=>{
+          const error=new Error("Stockfish failed to load. Check the engine download and browser console.");
+          engineReject?.(error);engineReject=null;engineResolve=null;
+          if(pendingBestMove){const cb=pendingBestMove;pendingBestMove=null;cb(null,error);}
+          console.error("[Chess.com Mods] Stockfish worker error",event);
+        };
+        engine.postMessage("uci");
+      }catch(error){engineReject?.(error);engineReject=null;engineResolve=null;}
+    });
+    return engineReady;
   }
   function chooseMove(fen){
-    if(!game.load(fen))return null;
-    const maximizing=game.turn()==="w", moves=game.moves({verbose:true});
-    let best=null,bestScore=maximizing?-Infinity:Infinity;
-    for(const move of moves){
-      game.move(move.san);
-      const score=search(game,1,-Infinity,Infinity,!maximizing);
-      game.undo();
-      if((maximizing&&score>bestScore)||(!maximizing&&score<bestScore)){bestScore=score;best=move;}
-    }
-    return best;
+    return startEngine().then(()=>new Promise((resolve,reject)=>{
+      if(!engine)return reject(new Error("Stockfish is unavailable."));
+      if(pendingBestMove){const old=pendingBestMove;pendingBestMove=null;old(null,new Error("Search replaced."));}
+      pendingBestMove=(uci,error)=>{
+        if(error)return reject(error);
+        if(!uci||!game.load(fen))return resolve(null);
+        try{resolve(game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"})||null);}
+        catch(e){reject(e);}
+      };
+      engine.postMessage("stop");engine.postMessage("position fen "+fen);engine.postMessage("go movetime 2500");
+    }));
   }
   function squarePoint(square,color){
     const file=square.charCodeAt(0)-97,rank=Number(square[1])-1;
@@ -116,25 +123,19 @@
     if(closed||thinking)return;
     const fen=getFen(),playerColor=getPlayerColor();
     if(!fen||!playerColor){clearArrow();label.firstChild.textContent="Waiting for Chess.com bot game state…";return;}
-    const turn=fen.split(" ")[1];
-    if(turn!==playerColor){clearArrow();label.firstChild.textContent="AI is thinking…";lastFen=fen;return;}
+    if(fen.split(" ")[1]!==playerColor){clearArrow();label.firstChild.textContent="Waiting for your turn…";lastFen=fen;return;}
     if(fen===lastFen&&overlay.childElementCount)return;
-    lastFen=fen;thinking=true;label.firstChild.textContent="AI is thinking…";
-    setTimeout(()=>{
+    lastFen=fen;thinking=true;clearArrow();label.firstChild.textContent="Stockfish 19 analyzing tactics…";
+    chooseMove(fen).then(move=>{
       if(closed)return;
-      try{
-        const move=chooseMove(fen);
-        if(move&&!closed&&getFen()===fen){
-          positionOverlay();drawArrow(move.from,move.to,playerColor);
-          label.firstChild.textContent="Suggested: "+move.from+" → "+move.to+" · make the move yourself";
-        }else{clearArrow();label.firstChild.textContent="No suggestion available for this position.";}
-      }catch(error){console.error("[Chess.com Mods] Move Mark error",error);label.firstChild.textContent="Could not analyze this position.";}
-      thinking=false;
-    },20);
+      if(move&&getFen()===fen){positionOverlay();drawArrow(move.from,move.to,playerColor);label.firstChild.textContent="Stockfish 19: "+move.from+" → "+move.to+" · make the move yourself";}
+      else if(getFen()===fen){clearArrow();label.firstChild.textContent="No suggestion available for this position.";}
+    }).catch(error=>{if(!closed){console.error("[Chess.com Mods] Move Mark error",error);label.firstChild.textContent=error.message||"Could not analyze this position.";}}).finally(()=>{thinking=false;});
   }
   function cleanup(){
     closed=true;if(timer)clearInterval(timer);
     overlay?.remove();label?.remove();css.remove();
+    if(engine){engine.postMessage("quit");engine.terminate();engine=null;}
     if(board&&board.style.position==="relative")board.style.position=originalPosition;
     window.__CM_COACH_MARKER__=false;
   }
@@ -158,7 +159,7 @@
   }
   loadChess().then(()=>{
     if(closed)return;
-    game=new page.Chess();status.textContent="Move Mark ready · waiting for your turn";
-    update();timer=setInterval(update,650);window.addEventListener("resize",positionOverlay);
-  }).catch(error=>{if(!closed)status.textContent=error.message;});
+    game=new page.Chess();status.textContent="Starting Stockfish 19…";
+    startEngine().then(()=>{if(closed)return;status.textContent="Stockfish 19 ready · waiting for your turn";update();timer=setInterval(update,650);window.addEventListener("resize",positionOverlay);}).catch(error=>{if(!closed){status.textContent=error.message;window.__CM_COACH_MARKER__=false;}});
+  }).catch(error=>{if(!closed){status.textContent=error.message;window.__CM_COACH_MARKER__=false;}});
 })();
