@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chess.com Mods
 // @namespace    https://github.com/KaiDevious/Chess.com-Mods
-// @version      0.1.1
+// @version      0.1.2
 // @description  Unified Chess.com Mods manager and module loader.
 // @match        https://www.chess.com/*
 // @match        https://chess.com/*
@@ -185,12 +185,40 @@
       document.body.appendChild(trigger);
     }
     panel = buildPanel();
+    const isTypingTarget = target => {
+      if (!(target instanceof Element)) return false;
+      return !!target.closest("input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='textbox']");
+    };
+    const togglePanel = () => {
+      panelOpen = !panelOpen;
+      panel.classList.toggle("open", panelOpen);
+      trigger.setAttribute("aria-expanded", String(panelOpen));
+      trigger.lastElementChild.textContent = panelOpen ? "⌃" : "⌄";
+      const rect = nav ? nav.getBoundingClientRect() : trigger.getBoundingClientRect();
+      panel.style.setProperty("--chess-mods-top", Math.max(0, rect.bottom) + "px");
+    };
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && panelOpen) {
         panelOpen = false; panel.classList.remove("open");
         trigger.setAttribute("aria-expanded", "false");
+        trigger.lastElementChild.textContent = "⌄";
+        return;
+      }
+      if (e.key.toLowerCase() === "a" && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey && !isTypingTarget(e.target)) {
+        e.preventDefault();
+        togglePanel();
       }
     });
+    // Standard gamepad mapping: button 0 is the A / bottom face button.
+    let gamepadAWasPressed = false;
+    const pollGamepadA = () => {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const pressed = Array.from(pads).some(pad => pad && pad.connected && pad.buttons[0]?.pressed);
+      if (pressed && !gamepadAWasPressed && !isTypingTarget(document.activeElement)) togglePanel();
+      gamepadAWasPressed = pressed;
+      requestAnimationFrame(pollGamepadA);
+    };
+    requestAnimationFrame(pollGamepadA);
     document.addEventListener("click", e => {
       if (panelOpen && !panel.contains(e.target) && !trigger.contains(e.target)) {
         panelOpen = false; panel.classList.remove("open");
