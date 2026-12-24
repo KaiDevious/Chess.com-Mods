@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Chess.com Mods — Seven Pawns",
-  "version": "0.1.0",
-  "description": "A cinematic seven-pawn finale intro for Chess.com.",
+  "name": "Chess.com Mods — Seven Pawns + Dark World",
+  "version": "0.2.0",
+  "description": "Seven Pawns cinematic intro with a Deltarune-inspired Dark World theme and custom chess pieces.",
   "content_scripts": [
     {
       "matches": [
@@ -10,7 +10,10 @@
         "https://chess.com/*"
       ],
       "js": ["mods/seven-souls/cutscene.js"],
-      "css": ["mods/seven-souls/cutscene.css"],
+      "css": [
+        "mods/seven-souls/cutscene.css",
+        "mods/deltarune-dark-world/theme.css"
+      ],
       "run_at": "document_idle"
     }
   ]
