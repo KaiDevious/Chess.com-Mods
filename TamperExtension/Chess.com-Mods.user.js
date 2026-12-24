@@ -10,6 +10,7 @@
 // @grant        GM_xmlhttpRequest
 // @grant        unsafeWindow
 // @connect      raw.githubusercontent.com
+// @connect      cdn.jsdelivr.net
 // ==/UserScript==
 
 (() => {
@@ -38,13 +39,28 @@
   let panelOpen = false;
 
   function fetchText(path) {
-    return new Promise((resolve, reject) => {
+    const urls = [
+      ROOT + path,
+      "https://cdn.jsdelivr.net/gh/KaiDevious/Chess.com-Mods@main/" + path
+    ];
+    const attempt = index => new Promise((resolve, reject) => {
+      if (index >= urls.length) return reject(new Error("Module download failed from GitHub and jsDelivr."));
       GM_xmlhttpRequest({
-        method: "GET", url: ROOT + path,
-        onload: r => r.status >= 200 && r.status < 300 ? resolve(r.responseText) : reject(new Error("HTTP " + r.status)),
-        onerror: reject
+        method: "GET",
+        url: urls[index],
+        timeout: 15000,
+        onload: response => {
+          if (response.status >= 200 && response.status < 300 && response.responseText) {
+            resolve(response.responseText);
+          } else {
+            attempt(index + 1).then(resolve, reject);
+          }
+        },
+        onerror: () => attempt(index + 1).then(resolve, reject),
+        ontimeout: () => attempt(index + 1).then(resolve, reject)
       });
     });
+    return attempt(0);
   }
 
   async function setTheme(enabled) {
