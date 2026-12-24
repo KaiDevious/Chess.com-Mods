@@ -1,10 +1,11 @@
 // ==UserScript==
 // @name         Chess.com Mods
 // @namespace    https://github.com/KaiDevious/Chess.com-Mods
-// @version      0.1.0
+// @version      0.1.1
 // @description  Unified Chess.com Mods manager and module loader.
 // @match        https://www.chess.com/*
 // @match        https://chess.com/*
+// @match        https://*.chess.com/*
 // @run-at       document-idle
 // @grant        GM_xmlhttpRequest
 // @connect      raw.githubusercontent.com
@@ -101,7 +102,7 @@
 
   const css = `
     #chess-mods-trigger{height:36px;padding:0 13px;border:0;border-radius:8px;background:#81b64c;color:#fff;font:700 13px/1 Arial,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-    #chess-mods-trigger:hover{background:#91c65a}
+    #chess-mods-trigger:hover{background:#91c65a}\n    #chess-mods-trigger.cm-floating{position:fixed;z-index:2147483001;top:12px;right:16px;box-shadow:0 4px 14px #0005}
     #chess-mods-panel{position:fixed;z-index:2147483000;top:var(--chess-mods-top,64px);left:0;right:0;max-height:min(72vh,680px);overflow:auto;background:#262522;color:#f2f2f2;border-bottom:1px solid #45443f;border-radius:0 0 14px 14px;box-shadow:0 18px 38px #0006;transform:translateY(-12px);opacity:0;visibility:hidden;transition:transform .24s ease,opacity .24s ease,visibility .24s; font:14px/1.45 Arial,sans-serif}
     #chess-mods-panel.open{transform:translateY(0);opacity:1;visibility:visible}
     #chess-mods-panel .cm-wrap{max-width:980px;margin:auto;padding:22px 24px 26px}
@@ -149,7 +150,13 @@
     panel.querySelector("#cm-theme").addEventListener("change", e => { settings.theme = e.target.checked; save(); setTheme(settings.theme); });
     panel.querySelector("#cm-timing").addEventListener("change", e => { settings.timing = e.target.value; save(); });
     panel.querySelector("#cm-replay").addEventListener("click", playSevenPawns);
-    panel.querySelector("#cm-reset").addEventListener("click", () => { settings = { ...defaults }; save(); panel.remove(); panelOpen = false; buildUI(); setTheme(settings.theme); });
+    panel.querySelector("#cm-reset").addEventListener("click", () => {
+      settings = { ...defaults }; save();
+      panel.querySelector("#cm-seven").checked = settings.sevenPawns;
+      panel.querySelector("#cm-theme").checked = settings.theme;
+      panel.querySelector("#cm-timing").value = settings.timing;
+      setTheme(settings.theme);
+    });
     document.body.appendChild(panel);
     return panel;
   }
@@ -157,8 +164,8 @@
   let panel;
   function buildUI() {
     if (document.getElementById("chess-mods-trigger")) return;
+    if (!document.body) return;
     const nav = findNav();
-    if (!nav) return;
     const trigger = document.createElement("button");
     trigger.id = "chess-mods-trigger";
     trigger.type = "button";
@@ -168,10 +175,15 @@
       panel.classList.toggle("open", panelOpen);
       trigger.setAttribute("aria-expanded", String(panelOpen));
       trigger.lastElementChild.textContent = panelOpen ? "⌃" : "⌄";
-      const rect = nav.getBoundingClientRect();
+      const rect = nav ? nav.getBoundingClientRect() : trigger.getBoundingClientRect();
       panel.style.setProperty("--chess-mods-top", Math.max(0, rect.bottom) + "px");
     });
-    nav.appendChild(trigger);
+    if (nav) {
+      nav.appendChild(trigger);
+    } else {
+      trigger.classList.add("cm-floating");
+      document.body.appendChild(trigger);
+    }
     panel = buildPanel();
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && panelOpen) {
