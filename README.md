@@ -22,3 +22,18 @@ A full-screen, Undertale-inspired finale sequence using seven original glowing c
 The extension runs on Chess.com pages. The intro is self-contained and uses inline SVG/CSS; it does not fetch external images or scripts.
 
 Press **Escape** or click the overlay to skip the sequence.
+
+
+## Deltarune — Dark World theme
+
+The optional visual theme is enabled in the extension manifest:
+
+- **King:** King-inspired crown and armor.
+- **Queen:** Queen-inspired royal design.
+- **Pawns:** Rudinn-inspired red diamond character.
+- **Knights:** Roaring Knight-inspired dark horned armor.
+- **Bishops:** Mr. Society-inspired masked figure.
+- **Rooks:** Original Chess.com rook artwork is intentionally unchanged.
+- **Background:** Dark purple Dark World atmosphere with subtle star details and a soft board glow.
+
+The custom pieces are embedded as local SVG data in `mods/deltarune-dark-world/theme.css`; there are no external image hosts or extra network requests.
