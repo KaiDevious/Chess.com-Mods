@@ -60,7 +60,8 @@
     if(engineReady)return engineReady;
     engineReady=new Promise((resolve,reject)=>{
       engineResolve=resolve;engineReject=reject;
-      const bootstrap="self.Module={locateFile:function(path){return "+JSON.stringify(ENGINE_BASE)+"+path;}};importScripts("+JSON.stringify(ENGINE_SCRIPT)+");";
+      const fallbackBase="https://unpkg.com/stockfish@19.0.2/bin/";
+      const bootstrap="var engineBase="+JSON.stringify(ENGINE_BASE)+";self.Module={locateFile:function(path){return engineBase+path;}};try{importScripts("+JSON.stringify(ENGINE_SCRIPT)+");}catch(firstError){engineBase="+JSON.stringify(fallbackBase)+";self.Module.locateFile=function(path){return engineBase+path;};try{importScripts(engineBase+'stockfish-19-single.js');}catch(secondError){setTimeout(function(){throw secondError;},0);}}";
       try{
         const workerUrl=URL.createObjectURL(new Blob([bootstrap],{type:"text/javascript"}));
         engine=new Worker(workerUrl);URL.revokeObjectURL(workerUrl);
