@@ -339,6 +339,7 @@
     panel.innerHTML=`
       <div class="cm-wrap">
         <header class="cm-head"><div class="cm-brand"><div class="cm-mark">♞</div><div><h2>CHESS MENU <small>2.0</small></h2><div class="cm-subtitle">A better Chess.com experience</div></div></div><div class="cm-head-actions"><span class="cm-active">● READY</span><button class="cm-action" id="cm-guide-close" aria-label="Close menu">✕</button></div></header>
+        <div class="cm-guide-layout">
         <nav class="cm-blades" aria-label="Menu sections">
           <button class="cm-blade active" data-page="home">⌂ HOME</button><button class="cm-blade" data-page="mods">✦ MODS</button><button class="cm-blade" data-page="appearance">◈ APPEARANCE</button><button class="cm-blade" data-page="tools">⚙ TOOLS</button>
         </nav>
@@ -353,6 +354,7 @@
             <article class="cm-feature-card"><span class="cm-feature-icon">▤</span><strong>Module library</strong><p>Browse independently maintained modules.</p><a href="https://github.com/KaiDevious/Chess.com-Mods/tree/main/mods" target="_blank" rel="noopener">Browse modules ↗</a></article>
           </div></section>
         </main>
+        </div>
         <footer class="cm-foot"><span>CHESS MENU 2.0</span><span>Settings save automatically on this browser · <a href="https://github.com/KaiDevious/Chess.com-Mods" target="_blank" rel="noopener">GitHub ↗</a></span></footer>
       </div>`;
     const close=()=>{panelOpen=false;panel.classList.remove("open");document.getElementById("chess-mods-trigger")?.setAttribute("aria-expanded","false");};
