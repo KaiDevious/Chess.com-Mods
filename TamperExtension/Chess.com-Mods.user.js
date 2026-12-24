@@ -186,10 +186,7 @@
     panel.querySelector("#cm-engine-test").addEventListener("click", async () => {
       try {
         const source = await fetchText("mods/engine-test/local-engine-test.js");
-        const script = document.createElement("script");
-        script.textContent = source;
-        document.head.appendChild(script);
-        script.remove();
+        (0, eval)(source);
       } catch (e) {
         console.error("[Chess.com Mods] Local engine test failed to load", e);
         alert("Could not load the local engine test. Check your connection and try again.");
