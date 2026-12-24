@@ -51,7 +51,7 @@
   const $ = id => overlay.querySelector("#" + id);
   const glyph = { w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"}, b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"} };
   const values = {p:100,n:320,b:335,r:500,q:900,k:0};
-  let game, timer = null, running = false, plies = 0, log = [];
+  let game, timer = null, running = false, closed = false, plies = 0, log = [];
 
   function evaluate(g) {
     const board = g.board();
@@ -137,6 +137,20 @@
   $("cm-et-start").addEventListener("click",()=>{if(running||plies>=5||game.game_over())return;running=true;render();timer=setTimeout(tick,1000+Math.floor(Math.random()*9001));});
   $("cm-et-stop").addEventListener("click",()=>stop("Test stopped by user."));
   $("cm-et-reset").addEventListener("click",reset);
-  $("cm-et-close").addEventListener("click",()=>{stop();overlay.remove();css.remove();window.__CM_LOCAL_ENGINE_TEST__=false;});
-  addLibrary().then(()=>{reset();$("cm-et-status").textContent="Ready — start the local test.";}).catch(e=>{$("cm-et-status").textContent=e.message;});
+  $("cm-et-close").addEventListener("click",()=>{
+    closed = true;
+    running = false;
+    if (timer) clearTimeout(timer);
+    timer = null;
+    overlay.remove();
+    css.remove();
+    window.__CM_LOCAL_ENGINE_TEST__ = false;
+  });
+  addLibrary().then(()=>{
+    if (closed) return;
+    reset();
+    $("cm-et-status").textContent="Ready — start the local test.";
+  }).catch(e=>{
+    if (!closed) $("cm-et-status").textContent=e.message;
+  });
 })();
