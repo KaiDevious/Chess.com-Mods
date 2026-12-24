@@ -257,6 +257,7 @@
   :root.cm-focus-mode #chess-mods-panel.open{visibility:visible}
 
   :root.cm-x_boardFlip wc-chess-board,:root.cm-x_boardFlip chess-board,:root.cm-x_boardFlip .board{transform:rotate(180deg)!important}
+  :root.cm-focus-mode.cm-x_boardFlip wc-chess-board,:root.cm-focus-mode.cm-x_boardFlip chess-board,:root.cm-focus-mode.cm-x_boardFlip .board{transform:translate(-50%,-50%) rotate(180deg)!important}
   :root.cm-x_hideChat [class*="chat" i],:root.cm-x_hideChat [data-cy*="chat" i]{display:none!important}
   :root.cm-x_hideSidebar aside,:root.cm-x_hideSidebar [class*="sidebar" i]{display:none!important}
   :root.cm-x_hideAds [class*="advert" i],:root.cm-x_hideAds [id*="advert" i],:root.cm-x_hideAds iframe[src*="ads" i]{display:none!important}
@@ -408,7 +409,7 @@
     ];
     extraActions.forEach(([id,title,desc,label,group])=>entries.push([id,title,desc,'<button class="cm-action" id="action-'+id+'">'+label+'</button>',group]));
     const grids={"mods":panel.querySelector("#cm-feature-grid"),"appearance":panel.querySelector("#cm-appearance-grid"),"tools":panel.querySelector("#cm-tools-grid")};
-    entries.forEach(([id,title,desc,control,group])=>{const card=document.createElement("article");card.className="cm-feature-card";card.dataset.search=(title+" "+desc).toLowerCase();card.innerHTML='<div class="cm-feature-top"><span class="cm-feature-icon">'+({focus:"◉",autoGame:"↻",minimal:"▱",customLayout:"▣",boardStyle:"▦",pieceStyle:"♞",moveSounds:"♫",boardEffects:"✧",coordinates:"⌗",gameHud:"◷",themeLibrary:"◈",positionTrainer:"♟",historyPlus:"▤",modProfiles:"▣"}[id])+'</span><span class="cm-feature-state" id="state-'+id+'">READY</span></div><strong>'+title+'</strong><p>'+desc+'</p>'+control;grids[group].appendChild(card);});
+    entries.forEach(([id,title,desc,control,group])=>{const card=document.createElement("article");card.className="cm-feature-card";card.dataset.search=(title+" "+desc).toLowerCase();card.innerHTML='<div class="cm-feature-top"><span class="cm-feature-icon">'+(({focus:"◉",autoGame:"↻",minimal:"▱",customLayout:"▣",boardStyle:"▦",pieceStyle:"♞",moveSounds:"♫",boardEffects:"✧",coordinates:"⌗",gameHud:"◷",themeLibrary:"◈",positionTrainer:"♟",historyPlus:"▤",modProfiles:"▣"}[id])||"✦")+'</span><span class="cm-feature-state" id="state-'+id+'">READY</span></div><strong>'+title+'</strong><p>'+desc+'</p>'+control;grids[group].appendChild(card);});
     const bindToggle=id=>{const el=panel.querySelector("#feature-"+id);if(el){el.checked=!!features[id];el.addEventListener("change",()=>{features[id]=el.checked;saveFeatures();applyFeatures();refreshStates();});}};
     ["focus","autoGame","minimal","moveSounds","boardEffects","coordinates","gameHud",...extraToggleSpecs.map(x=>x[0])].forEach(bindToggle);
     ["customLayout","boardStyle","pieceStyle","themeLibrary"].forEach(id=>{const el=panel.querySelector("#feature-"+id);el.value=features[id];el.addEventListener("change",()=>{features[id]=el.value;saveFeatures();applyFeatures();});});
