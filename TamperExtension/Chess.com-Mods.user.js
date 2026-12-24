@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chess.com Mods
 // @namespace    https://github.com/KaiDevious/Chess.com-Mods
-// @version      0.1.5
+// @version      0.1.6
 // @description  Unified Chess.com Mods manager and module loader.
 // @match        https://www.chess.com/*
 // @match        https://chess.com/*
@@ -175,10 +175,13 @@
       </div>`;
     panel.querySelector("#cm-seven").checked = settings.sevenPawns;
     panel.querySelector("#cm-theme").checked = settings.theme;
-    panel.querySelector("#cm-timing").value = settings.timing;\n    panel.querySelector("#cm-accent").value = settings.accentTheme || "green";\n    applyAccentTheme(settings.accentTheme || "green");
+    panel.querySelector("#cm-timing").value = settings.timing;
+    panel.querySelector("#cm-accent").value = settings.accentTheme || "green";
+    applyAccentTheme(settings.accentTheme || "green");
     panel.querySelector("#cm-seven").addEventListener("change", e => { settings.sevenPawns = e.target.checked; save(); });
     panel.querySelector("#cm-theme").addEventListener("change", e => { settings.theme = e.target.checked; save(); setTheme(settings.theme); });
-    panel.querySelector("#cm-timing").addEventListener("change", e => { settings.timing = e.target.value; save(); });\n    panel.querySelector("#cm-accent").addEventListener("change", e => { settings.accentTheme = e.target.value; save(); applyAccentTheme(settings.accentTheme); });
+    panel.querySelector("#cm-timing").addEventListener("change", e => { settings.timing = e.target.value; save(); });
+    panel.querySelector("#cm-accent").addEventListener("change", e => { settings.accentTheme = e.target.value; save(); applyAccentTheme(settings.accentTheme); });
     panel.querySelector("#cm-replay").addEventListener("click", playSevenPawns);
     panel.querySelector("#cm-reset").addEventListener("click", () => {
       settings = { ...defaults }; save();
