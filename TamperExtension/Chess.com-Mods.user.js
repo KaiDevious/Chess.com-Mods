@@ -184,7 +184,16 @@
     panel.querySelector("#cm-timing").addEventListener("change", e => { settings.timing = e.target.value; save(); });
     panel.querySelector("#cm-accent").addEventListener("change", e => { settings.accentTheme = e.target.value; save(); applyAccentTheme(settings.accentTheme); });
     panel.querySelector("#cm-replay").addEventListener("click", playSevenPawns);
-    panel.querySelector("#cm-coach-marker").addEventListener("click", async () => {\n      try {\n        const source = await fetchText("mods/coach-assist/coach-move-marker.js");\n        (0, eval)(source);\n      } catch (e) {\n        console.error("[Chess.com Mods] Coach marker failed to load", e);\n        alert("Could not load Coach Move Marker. Check your connection and try again.");\n      }\n    });\n    panel.querySelector("#cm-engine-test").addEventListener("click", async () => {
+    panel.querySelector("#cm-coach-marker").addEventListener("click", async () => {
+      try {
+        const source = await fetchText("mods/coach-assist/coach-move-marker.js");
+        (0, eval)(source);
+      } catch (e) {
+        console.error("[Chess.com Mods] Coach marker failed to load", e);
+        alert("Could not load Coach Move Marker. Check your connection and try again.");
+      }
+    });
+    panel.querySelector("#cm-engine-test").addEventListener("click", async () => {
       try {
         const source = await fetchText("mods/engine-test/local-engine-test.js");
         (0, eval)(source);
