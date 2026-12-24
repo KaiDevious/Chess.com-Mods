@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chess.com Mods
 // @namespace    https://github.com/KaiDevious/Chess.com-Mods
-// @version      0.1.6
+// @version      0.1.7
 // @description  Unified Chess.com Mods manager and module loader.
 // @match        https://www.chess.com/*
 // @match        https://chess.com/*
@@ -169,7 +169,7 @@
         <div class="cm-grid">
           <div class="cm-card"><strong>Seven Pawns</strong><div class="cm-muted">Double Heartbeat Finale animation</div><label style="margin-top:12px">Enable animation <input id="cm-seven" type="checkbox"></label><div class="cm-muted" style="margin-top:12px">Play animation</div><select id="cm-timing"><option value="start">At game start</option><option value="end">At game end</option><option value="both">At both start and end</option><option value="manual">Manual only</option></select><button class="cm-action" id="cm-replay" style="margin-top:10px">▶ Play now</button></div>
           <div class="cm-card"><strong>Deltarune — Dark World</strong><div class="cm-muted">Dark World board atmosphere and custom pieces</div><label style="margin-top:12px">Enable theme <input id="cm-theme" type="checkbox"></label></div>
-          <div class="cm-card"><strong>Module library</strong><div class="cm-muted">Modules are loaded from the repository, so updates can be published without replacing this manager.</div><a href="https://github.com/KaiDevious/Chess.com-Mods/tree/main/mods" target="_blank" rel="noopener" style="display:inline-block;color:#a9df79;margin-top:12px">Browse repository modules ↗</a></div>
+          <div class="cm-card"><strong>Local Engine Test</strong><div class="cm-muted">Run a self-play sandbox that chooses legal moves and completes at least five plies. It never touches a live Chess.com game.</div><button class="cm-action" id="cm-engine-test" style="margin-top:12px">Launch test</button></div><div class="cm-card"><strong>Module library</strong><div class="cm-muted">Modules are loaded from the repository, so updates can be published without replacing this manager.</div><a href="https://github.com/KaiDevious/Chess.com-Mods/tree/main/mods" target="_blank" rel="noopener" style="display:inline-block;color:#a9df79;margin-top:12px">Browse repository modules ↗</a></div>
           <div class="cm-card"><strong>Dropdown appearance</strong><div class="cm-muted">Choose the accent color for the Mods menu.</div><select id="cm-accent"><option value="green">Chess green</option><option value="purple">Purple glow</option><option value="blue">Electric blue</option><option value="red">Crimson</option><option value="orange">Amber</option></select><div class="cm-muted" style="margin-top:12px">Your preferences are saved in this browser.</div><button class="cm-action" id="cm-reset" style="margin-top:12px">Reset settings</button></div>
         </div>
       </div>`;
@@ -183,6 +183,18 @@
     panel.querySelector("#cm-timing").addEventListener("change", e => { settings.timing = e.target.value; save(); });
     panel.querySelector("#cm-accent").addEventListener("change", e => { settings.accentTheme = e.target.value; save(); applyAccentTheme(settings.accentTheme); });
     panel.querySelector("#cm-replay").addEventListener("click", playSevenPawns);
+    panel.querySelector("#cm-engine-test").addEventListener("click", async () => {
+      try {
+        const source = await fetchText("mods/engine-test/local-engine-test.js");
+        const script = document.createElement("script");
+        script.textContent = source;
+        document.head.appendChild(script);
+        script.remove();
+      } catch (e) {
+        console.error("[Chess.com Mods] Local engine test failed to load", e);
+        alert("Could not load the local engine test. Check your connection and try again.");
+      }
+    });
     panel.querySelector("#cm-reset").addEventListener("click", () => {
       settings = { ...defaults }; save();
       panel.querySelector("#cm-seven").checked = settings.sevenPawns;
