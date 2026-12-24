@@ -24,14 +24,20 @@
 
   const getFen=()=>{
     try {
-      const value=typeof board.getFEN==="function"?board.getFEN():
-        typeof board.game?.getFEN==="function"?board.game.getFEN():"";
-      return typeof value==="string"&&value.split(" ").length>=4?value:"";
+      const candidates=[
+        typeof board.game?.getFEN==="function"?board.game.getFEN():null,
+        typeof board.getFEN==="function"?board.getFEN():null,
+        typeof board.game?.fen==="string"?board.game.fen:null,
+        board.getAttribute("fen"),
+        board.getAttribute("data-fen")
+      ];
+      return candidates.find(value=>typeof value==="string"&&value.split(" ").length>=4)||"";
     } catch { return ""; }
   };
   function getPlayerColor(){
     try {
-      const value=typeof board.getPlayingAs==="function"?board.getPlayingAs():null;
+      const value=typeof board.game?.getPlayingAs==="function"?board.game.getPlayingAs():
+        typeof board.getPlayingAs==="function"?board.getPlayingAs():null;
       if(typeof value==="string"){
         const v=value.toLowerCase();
         if(v==="w"||v.includes("white"))return "w";
@@ -40,7 +46,10 @@
       if(value===1)return "w";
       if(value===2)return "b";
     } catch {}
-    return null;
+    const bottomClock=document.querySelector(".clock-bottom");
+    if(bottomClock?.classList.contains("clock-white"))return "w";
+    if(bottomClock?.classList.contains("clock-black"))return "b";
+    return board.classList.contains("flipped")?"b":"w";
   }
 
   const values={p:100,n:320,b:335,r:500,q:900,k:0};
