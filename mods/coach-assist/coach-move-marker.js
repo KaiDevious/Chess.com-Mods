@@ -34,8 +34,8 @@
       const value=typeof board.getPlayingAs==="function"?board.getPlayingAs():null;
       if(typeof value==="string"){
         const v=value.toLowerCase();
-        if(v.includes("white"))return "w";
-        if(v.includes("black"))return "b";
+        if(v==="w"||v.includes("white"))return "w";
+        if(v==="b"||v.includes("black"))return "b";
       }
       if(value===1)return "w";
       if(value===2)return "b";
