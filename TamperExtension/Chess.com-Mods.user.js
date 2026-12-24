@@ -363,8 +363,19 @@
     panel.querySelector("#cm-guide-close").addEventListener("click",close);
     const pages=[...panel.querySelectorAll(".cm-page")],tabs=[...panel.querySelectorAll(".cm-blade")];
     const showPage=id=>{tabs.forEach(b=>b.classList.toggle("active",b.dataset.page===id));pages.forEach(p=>p.classList.toggle("active",p.dataset.page===id));};
-    tabs.forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-    panel.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.jump)));
+    // Capture section clicks before Chess.com site handlers can interfere.
+    panel.addEventListener("click",event=>{
+      const tab=event.target.closest(".cm-blade[data-page]");
+      const jump=event.target.closest("[data-jump]");
+      const target=tab?.dataset.page||jump?.dataset.jump;
+      if(target&&pages.some(page=>page.dataset.page===target)){
+        event.preventDefault();
+        event.stopPropagation();
+        showPage(target);
+      }
+    },true);
+    tabs.forEach(b=>b.type="button");
+    panel.querySelectorAll("[data-jump]").forEach(b=>b.type="button");
     const entries=[
       ["focus","Focus Mode","Hide distractions and keep the chessboard front and center.",toggleControl("focus","Enable Focus Mode"),"mods"],
       ["autoGame","Auto Game","After a game ends, automatically use Chess.com's visible new-game or rematch control.",toggleControl("autoGame","Enable Auto Game"),"mods"],
