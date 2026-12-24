@@ -141,7 +141,7 @@
     #chess-mods-panel .cm-subtitle{color:#8d9a91;font-size:12px;margin-top:4px}
     #chess-mods-panel .cm-active{display:inline-flex;align-items:center;gap:8px;color:#a9d88b;font-size:10px;font-weight:750;letter-spacing:.12em;padding:8px 11px;border:1px solid rgba(var(--cm-accent-rgb),.2);background:rgba(var(--cm-accent-rgb),.07);border-radius:999px}
     #chess-mods-panel .cm-active:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cm-accent);box-shadow:0 0 10px var(--cm-accent)}
-    #chess-mods-panel .cm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px}
+    #chess-mods-panel .cm-head{cursor:grab;user-select:none}#chess-mods-panel .cm-head:active{cursor:grabbing}#chess-mods-panel .cm-head-actions{display:flex;align-items:center;gap:10px}#chess-mods-panel .cm-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}#chess-mods-panel .cm-toolbar input{flex:1;min-width:0;background:#111814;color:#eef3ef;border:1px solid #ffffff20;border-radius:10px;padding:10px 12px;font:inherit;font-size:12px;outline:none}#chess-mods-panel .cm-toolbar input:focus{border-color:var(--cm-accent)}#chess-mods-panel .cm-toolbar span{color:#8d9a91;font-size:11px}#chess-mods-panel .cm-grid.collapsed{display:none}#chess-mods-panel .cm-card[hidden]{display:none!important}#chess-mods-panel .cm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px}
     #chess-mods-panel .cm-card{position:relative;overflow:hidden;min-height:150px;background:linear-gradient(145deg,rgba(37,45,40,.92),rgba(25,31,28,.92));border:1px solid #ffffff12;border-radius:17px;padding:19px;box-shadow:inset 0 1px #ffffff08;transition:transform .22s,border-color .22s,background .22s,box-shadow .22s}
     #chess-mods-panel .cm-card:before{content:"";position:absolute;inset:0 auto auto 0;width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--cm-accent-rgb),.55),transparent);opacity:.5}
     #chess-mods-panel .cm-card:hover{border-color:rgba(var(--cm-accent-rgb),.42);transform:translateY(-3px);background:linear-gradient(145deg,rgba(42,53,46,.96),rgba(26,34,29,.96));box-shadow:0 14px 32px #0003,0 0 25px rgba(var(--cm-accent-rgb),.06)}
@@ -183,7 +183,7 @@
     panel.id = "chess-mods-panel";
     panel.innerHTML = `
       <div class="cm-wrap">
-        <div class="cm-head"><div class="cm-brand"><div class="cm-mark">♞</div><div><h2>Mods Center</h2><div class="cm-subtitle">Your Chess.com experience, refined.</div></div></div><span class="cm-active">MANAGER ONLINE</span></div>
+        <div class="cm-head"><div class="cm-brand"><div class="cm-mark">♞</div><div><h2>Mods Center</h2><div class="cm-subtitle">Your Chess.com experience, refined.</div></div></div><div class="cm-head-actions"><span class="cm-active">MANAGER ONLINE</span><button class="cm-action" id="cm-collapse" type="button" aria-expanded="true">Collapse</button></div></div><div class="cm-toolbar"><input id="cm-search" type="search" placeholder="Search mods and settings…" aria-label="Search mods and settings"><span id="cm-count">6 modules</span></div>
         <div class="cm-grid">
           <div class="cm-card"><strong>Seven Pawns</strong><div class="cm-muted">Double Heartbeat Finale animation</div><label style="margin-top:12px">Enable animation <input id="cm-seven" type="checkbox"></label><div class="cm-muted" style="margin-top:12px">Play animation</div><select id="cm-timing"><option value="start">At game start</option><option value="end">At game end</option><option value="both">At both start and end</option><option value="manual">Manual only</option></select><button class="cm-action" id="cm-replay" style="margin-top:10px">▶ Play now</button></div>
           <div class="cm-card"><strong>Deltarune — Dark World</strong><div class="cm-muted">Dark World board atmosphere and custom pieces</div><label style="margin-top:12px">Enable theme <input id="cm-theme" type="checkbox"></label></div>
@@ -191,6 +191,58 @@
           <div class="cm-card"><strong>Dropdown appearance</strong><div class="cm-muted">Choose the accent color for the Mods menu.</div><select id="cm-accent"><option value="green">Chess green</option><option value="purple">Purple glow</option><option value="blue">Electric blue</option><option value="red">Crimson</option><option value="orange">Amber</option></select><div class="cm-muted" style="margin-top:12px">Your preferences are saved in this browser.</div><button class="cm-action" id="cm-reset" style="margin-top:12px">Reset settings</button></div>
         </div>
       </div>`;
+
+    const grid = panel.querySelector(".cm-grid");
+    const search = panel.querySelector("#cm-search");
+    const count = panel.querySelector("#cm-count");
+    const collapse = panel.querySelector("#cm-collapse");
+    search.addEventListener("input", () => {
+      const term = search.value.trim().toLowerCase();
+      let visible = 0;
+      grid.querySelectorAll(".cm-card").forEach(card => {
+        const match = !term || card.textContent.toLowerCase().includes(term);
+        card.hidden = !match;
+        if (match) visible++;
+      });
+      count.textContent = visible + " of " + grid.children.length + " modules";
+    });
+    collapse.addEventListener("click", () => {
+      const collapsed = grid.classList.toggle("collapsed");
+      collapse.textContent = collapsed ? "Expand" : "Collapse";
+      collapse.setAttribute("aria-expanded", String(!collapsed));
+    });
+    const dragHandle = panel.querySelector(".cm-head");
+    let drag = null;
+    dragHandle.addEventListener("pointerdown", event => {
+      if (event.target.closest("button")) return;
+      const rect = panel.getBoundingClientRect();
+      drag = { x:event.clientX, y:event.clientY, left:rect.left, top:rect.top };
+      dragHandle.setPointerCapture(event.pointerId);
+    });
+    dragHandle.addEventListener("pointermove", event => {
+      if (!drag) return;
+      const left = Math.max(0, Math.min(innerWidth - 120, drag.left + event.clientX - drag.x));
+      const top = Math.max(0, Math.min(innerHeight - 80, drag.top + event.clientY - drag.y));
+      panel.style.left = left + "px";
+      panel.style.right = "auto";
+      panel.style.top = top + "px";
+    });
+    const stopDrag = () => {
+      if (!drag) return;
+      drag = null;
+      const rect = panel.getBoundingClientRect();
+      try { localStorage.setItem("chess-com-mods-panel-position", JSON.stringify({left:rect.left,top:rect.top})); } catch {}
+    };
+    dragHandle.addEventListener("pointerup", stopDrag);
+    dragHandle.addEventListener("pointercancel", stopDrag);
+    try {
+      const saved = JSON.parse(localStorage.getItem("chess-com-mods-panel-position") || "null");
+      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+        panel.style.left = Math.max(0, Math.min(innerWidth - 120, saved.left)) + "px";
+        panel.style.right = "auto";
+        panel.style.top = Math.max(0, Math.min(innerHeight - 80, saved.top)) + "px";
+      }
+    } catch {}
     panel.querySelector("#cm-seven").checked = settings.sevenPawns;
     panel.querySelector("#cm-theme").checked = settings.theme;
     panel.querySelector("#cm-timing").value = settings.timing;
