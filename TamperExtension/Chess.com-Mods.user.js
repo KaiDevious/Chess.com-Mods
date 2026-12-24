@@ -141,7 +141,7 @@
     #chess-mods-panel .cm-subtitle{color:#8d9a91;font-size:12px;margin-top:4px}
     #chess-mods-panel .cm-active{display:inline-flex;align-items:center;gap:8px;color:#a9d88b;font-size:10px;font-weight:750;letter-spacing:.12em;padding:8px 11px;border:1px solid rgba(var(--cm-accent-rgb),.2);background:rgba(var(--cm-accent-rgb),.07);border-radius:999px}
     #chess-mods-panel .cm-active:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cm-accent);box-shadow:0 0 10px var(--cm-accent)}
-    #chess-mods-panel .cm-head-actions{display:flex;align-items:center;gap:10px}#chess-mods-panel .cm-guide-layout{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:390px;max-height:calc(min(720px,86vh) - 72px)}#chess-mods-panel .cm-blades{padding:15px 10px;background:linear-gradient(180deg,#222c31,#131a1f);border-right:1px solid #ffffff18}#chess-mods-panel .cm-blade{display:flex;align-items:center;gap:10px;width:100%;padding:13px 12px;margin:3px 0;border:1px solid transparent;border-radius:4px;background:transparent;color:#cbd5d9;text-align:left;font-size:13px;font-weight:650;cursor:pointer}#chess-mods-panel .cm-blade:hover{background:#ffffff0c}#chess-mods-panel .cm-blade.active{color:#fff;background:linear-gradient(90deg,rgba(var(--cm-accent-rgb),.28),rgba(var(--cm-accent-rgb),.06));border-color:rgba(var(--cm-accent-rgb),.55);box-shadow:inset 3px 0 var(--cm-accent)}#chess-mods-panel .cm-blade-icon{width:20px;text-align:center;color:var(--cm-accent-bright);font-size:17px}#chess-mods-panel .cm-content{padding:22px;overflow:auto;min-width:0}#chess-mods-panel .cm-page{display:none}#chess-mods-panel .cm-page.active{display:block}#chess-mods-panel .cm-page-title{font-size:18px;font-weight:750;margin:0 0 4px;color:#fff}#chess-mods-panel .cm-page-note{font-size:11px;color:#91a0a7;margin:0 0 17px}#chess-mods-panel .cm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px}
+    #chess-mods-panel .cm-head-actions{display:flex;align-items:center;gap:10px}#chess-mods-panel .cm-guide-layout{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:390px;max-height:calc(min(720px,86vh) - 72px)}#chess-mods-panel .cm-blades{padding:15px 10px;background:linear-gradient(180deg,#222c31,#131a1f);border-right:1px solid #ffffff18}#chess-mods-panel .cm-blade{display:flex;align-items:center;gap:10px;width:100%;padding:13px 12px;margin:3px 0;border:1px solid transparent;border-radius:4px;background:transparent;color:#cbd5d9;text-align:left;font-size:13px;font-weight:650;cursor:pointer}#chess-mods-panel .cm-blade:hover{background:#ffffff0c}#chess-mods-panel .cm-blade.active{color:#fff;background:linear-gradient(90deg,rgba(var(--cm-accent-rgb),.28),rgba(var(--cm-accent-rgb),.06));border-color:rgba(var(--cm-accent-rgb),.55);box-shadow:inset 3px 0 var(--cm-accent)}#chess-mods-panel .cm-blade-icon{width:20px;text-align:center;color:var(--cm-accent-bright);font-size:17px}#chess-mods-panel .cm-content{padding:22px;overflow:auto;min-width:0}#chess-mods-panel .cm-page{display:none}#chess-mods-panel .cm-page.active{display:block}#chess-mods-panel .cm-page-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:13px}#chess-mods-panel .cm-page-title{font-size:18px;font-weight:750;margin:0 0 4px;color:#fff}#chess-mods-panel .cm-page-note{font-size:11px;color:#91a0a7;margin:0 0 17px}#chess-mods-panel .cm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px}
     #chess-mods-panel .cm-card{position:relative;overflow:hidden;min-height:150px;background:linear-gradient(145deg,rgba(37,45,40,.92),rgba(25,31,28,.92));border:1px solid #ffffff12;border-radius:17px;padding:19px;box-shadow:inset 0 1px #ffffff08;transition:transform .22s,border-color .22s,background .22s,box-shadow .22s}
     #chess-mods-panel .cm-card:before{content:"";position:absolute;inset:0 auto auto 0;width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--cm-accent-rgb),.55),transparent);opacity:.5}
     #chess-mods-panel .cm-card:hover{border-color:rgba(var(--cm-accent-rgb),.42);transform:translateY(-3px);background:linear-gradient(145deg,rgba(42,53,46,.96),rgba(26,34,29,.96));box-shadow:0 14px 32px #0003,0 0 25px rgba(var(--cm-accent-rgb),.06)}
@@ -225,13 +225,16 @@
       note.className = "cm-page-note";
       note.textContent = section.note;
       page.append(title,note);
+      const cardGrid = document.createElement("div");
+      cardGrid.className = "cm-page-cards";
+      page.appendChild(cardGrid);
       if(section.id==="about"){
         const about = document.createElement("div");
         about.className = "cm-card";
         about.innerHTML = "<strong>Chess.com Mods</strong><div class='cm-muted'>A collection of independent enhancements for Chess.com. Settings are stored locally in this browser. Modules are maintained at GitHub.</div><a href='https://github.com/KaiDevious/Chess.com-Mods' target='_blank' rel='noopener' style='display:inline-block;margin-top:14px'>Open project repository ↗</a>";
-        page.appendChild(about);
+        cardGrid.appendChild(about);
       }
-      section.cards.forEach(cardIndex => { if(cards[cardIndex]) page.appendChild(cards[cardIndex]); });
+      section.cards.forEach(cardIndex => { if(cards[cardIndex]) cardGrid.appendChild(cards[cardIndex]); });
       content.appendChild(page);
       button.addEventListener("click", () => {
         blades.querySelectorAll(".cm-blade").forEach(item => item.classList.toggle("active",item===button));
