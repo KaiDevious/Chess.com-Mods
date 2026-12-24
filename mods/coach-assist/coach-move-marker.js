@@ -6,7 +6,7 @@
     return;
   }
   window.__CM_COACH_MARKER__ = true;
-  const page = unsafeWindow;
+  const page = window;
   const board = page.document.querySelector("wc-chess-board, chess-board");
   if (!board) {
     window.__CM_COACH_MARKER__ = false;
