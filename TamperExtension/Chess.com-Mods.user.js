@@ -161,6 +161,37 @@
     #chess-mods-panel a{color:var(--cm-accent-bright)!important;text-decoration:none;font-size:12px;font-weight:650}
     #chess-mods-panel a:hover{text-decoration:underline}
     @media(max-width:600px){#chess-mods-panel{padding:8px}#chess-mods-panel .cm-guide-layout{grid-template-columns:112px minmax(0,1fr)}#chess-mods-panel .cm-blades{padding:10px 5px}#chess-mods-panel .cm-blade{padding:11px 6px;font-size:11px;gap:5px}#chess-mods-panel .cm-content{padding:13px}#chess-mods-panel .cm-head{align-items:center;padding:13px}#chess-mods-panel .cm-active{font-size:9px;padding:7px 9px}}
+
+    /* Classic Xbox 360 Blades-inspired Chess Menu */
+    #chess-mods-panel{background:radial-gradient(ellipse at 50% 8%,#164b78aa 0%,#071a2dcc 58%,#020914ed 100%);backdrop-filter:blur(5px)}
+    #chess-mods-panel .cm-wrap{width:min(980px,95vw);max-height:min(730px,90vh);background:linear-gradient(155deg,#d9e7ed 0%,#7da9c2 18%,#244f70 42%,#071b31 100%);border:2px solid #a9d7ed;border-radius:9px;box-shadow:0 28px 90px #000d,0 0 0 1px #ffffff55,inset 0 1px #fff; color:#f5fbff}
+    #chess-mods-panel .cm-head{min-height:78px;padding:16px 24px;background:linear-gradient(180deg,#e9f5fa 0%,#8ebbd2 22%,#376d91 58%,#123653 100%);border-bottom:2px solid #b9e5f5;box-shadow:inset 0 1px #fff9}
+    #chess-mods-panel .cm-mark{border-radius:4px;background:linear-gradient(145deg,#b6e3f5,#397da6);border:1px solid #d9f5ff;color:#fff;text-shadow:0 2px 4px #123;box-shadow:inset 0 1px #fff9,0 2px 8px #001a}
+    #chess-mods-panel h2{font-size:25px;letter-spacing:.02em;text-transform:uppercase;text-shadow:0 2px 3px #09253c}
+    #chess-mods-panel .cm-subtitle{color:#d9edf7;font-size:12px;text-shadow:0 1px 2px #123}
+    #chess-mods-panel .cm-active{color:#eaffb7;background:linear-gradient(#497d22aa,#23480eaa);border:1px solid #b4e879;border-radius:3px}
+    #chess-mods-panel .cm-guide-layout{display:flex;flex-direction:column;min-height:430px;max-height:calc(min(730px,90vh) - 82px);background:linear-gradient(145deg,#c6dce8 0%,#719bb5 28%,#244e70 60%,#102c49 100%)}
+    #chess-mods-panel .cm-blades{display:flex;flex-direction:row;align-items:stretch;gap:2px;padding:0 15px;background:linear-gradient(180deg,#173c5b,#09243d);border-right:0;border-bottom:2px solid #b9dff0;overflow-x:auto}
+    #chess-mods-panel .cm-blade{position:relative;flex:1 0 112px;justify-content:center;min-height:58px;margin:0;padding:10px 14px;border:1px solid #8cb9d0;border-top:0;border-radius:0 0 9px 9px;background:linear-gradient(180deg,#7faec8 0%,#39789e 42%,#17466a 100%);color:#edfaff;text-align:center;text-shadow:0 1px 2px #09283d;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;box-shadow:inset 0 1px #ffffff9c,0 2px 5px #001a;clip-path:polygon(0 0,100% 0,94% 100%,6% 100%)}
+    #chess-mods-panel .cm-blade:hover{background:linear-gradient(180deg,#b2d9e9,#4d91b4 55%,#225779)}
+    #chess-mods-panel .cm-blade.active{z-index:1;color:#fff;background:linear-gradient(180deg,#d9f3ff 0%,#83c8e8 24%,#3288ba 60%,#14527f 100%);border-color:#e5faff;box-shadow:inset 0 1px #fff,0 0 14px #8ddcff88,0 2px 7px #001b}
+    #chess-mods-panel .cm-blade-icon{width:auto;color:#e7f8ff;font-size:18px;text-shadow:0 1px 3px #123}
+    #chess-mods-panel .cm-content{flex:1;padding:24px 26px;overflow:auto;background:linear-gradient(135deg,#d4e5ed22,#061b3155)}
+    #chess-mods-panel .cm-page-title{font-size:21px;color:#fff;text-transform:uppercase;letter-spacing:.07em;text-shadow:0 2px 4px #06243d}
+    #chess-mods-panel .cm-page-note{color:#e0f1f8;font-size:12px;text-shadow:0 1px 2px #09243d}
+    #chess-mods-panel .cm-card{min-height:145px;padding:18px;border-radius:5px;background:linear-gradient(145deg,#e4f1f7ee,#9dbfd1ee 45%,#527f9aee);border:1px solid #e2f7ff;box-shadow:inset 0 1px #fff,0 4px 12px #001b}
+    #chess-mods-panel .cm-card:before{height:3px;background:linear-gradient(90deg,#e7f9ff,#ffffff,#6cc9f4)}
+    #chess-mods-panel .cm-card:hover{transform:translateY(-2px);background:linear-gradient(145deg,#f3fbff,#b4d5e5 48%,#6b9bb5);border-color:#fff;box-shadow:0 7px 18px #001b}
+    #chess-mods-panel .cm-card strong{color:#102f46;font-size:15px;text-shadow:0 1px #fff8}
+    #chess-mods-panel .cm-muted{color:#24465c;font-size:12px}
+    #chess-mods-panel label{color:#173b53}
+    #chess-mods-panel select{background:linear-gradient(#f6fcff,#c5deea);color:#15364d;border:1px solid #5885a0;border-radius:3px}
+    #chess-mods-panel .cm-action{border:1px solid #bde8fa;border-radius:3px;background:linear-gradient(180deg,#75b4d5,#28658d);color:#fff;text-shadow:0 1px 2px #123;box-shadow:inset 0 1px #ffffffaa,0 2px 4px #0018}
+    #chess-mods-panel .cm-action:hover{background:linear-gradient(180deg,#a6d9ef,#3a83ad);border-color:#fff}
+    #chess-mods-panel a{color:#07517c!important}
+    #chess-mods-panel #cm-guide-close{font-size:15px}
+    @media(max-width:600px){#chess-mods-panel .cm-blades{padding:0 5px}#chess-mods-panel .cm-blade{flex-basis:88px;min-height:52px;padding:8px 5px;font-size:10px}#chess-mods-panel .cm-content{padding:14px}}
+
     @media(prefers-reduced-motion:reduce){#chess-mods-panel,#chess-mods-panel *,#chess-mods-trigger{animation:none!important;transition:none!important}}
   `;
 
@@ -183,7 +214,7 @@
     panel.id = "chess-mods-panel";
     panel.innerHTML = `
       <div class="cm-wrap">
-        <div class="cm-head"><div class="cm-brand"><div class="cm-mark">♞</div><div><h2>Xbox Guide · Mods Center</h2><div class="cm-subtitle">Quick access to your Chess.com extensions</div></div></div><div class="cm-head-actions"><span class="cm-active">ONLINE</span><button class="cm-action" id="cm-guide-close" type="button" aria-label="Close guide">✕</button></div></div>
+        <div class="cm-head"><div class="cm-brand"><div class="cm-mark">♞</div><div><h2>Chess Menu</h2><div class="cm-subtitle">Xbox 360 Blades-style menu</div></div></div><div class="cm-head-actions"><span class="cm-active">ONLINE</span><button class="cm-action" id="cm-guide-close" type="button" aria-label="Close guide">✕</button></div></div>
         <div class="cm-grid">
           <div class="cm-card"><strong>Seven Pawns</strong><div class="cm-muted">Double Heartbeat Finale animation</div><label style="margin-top:12px">Enable animation <input id="cm-seven" type="checkbox"></label><div class="cm-muted" style="margin-top:12px">Play animation</div><select id="cm-timing"><option value="start">At game start</option><option value="end">At game end</option><option value="both">At both start and end</option><option value="manual">Manual only</option></select><button class="cm-action" id="cm-replay" style="margin-top:10px">▶ Play now</button></div>
           <div class="cm-card"><strong>Deltarune — Dark World</strong><div class="cm-muted">Dark World board atmosphere and custom pieces</div><label style="margin-top:12px">Enable theme <input id="cm-theme" type="checkbox"></label></div>
