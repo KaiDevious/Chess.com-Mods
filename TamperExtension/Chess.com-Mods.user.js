@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chess.com Mods
 // @namespace    https://github.com/KaiDevious/Chess.com-Mods
-// @version      0.2.1
+// @version      0.3.1
 // @description  Unified Chess.com Mods manager and module loader.
 // @match        https://www.chess.com/*
 // @match        https://chess.com/*
@@ -251,7 +251,7 @@
   :root[data-cm-pieces="mono"] wc-chess-board piece,:root[data-cm-pieces="mono"] chess-board piece{filter:grayscale(1)}
   :root.cm-minimal-menu #chess-mods-trigger{height:27px!important;padding:0 9px!important;font-size:10px!important;opacity:.72}
   :root.cm-focus-mode body>*:not(#chess-mods-panel):not(#chess-mods-trigger){visibility:hidden!important}
-  :root.cm-focus-mode wc-chess-board,:root.cm-focus-mode chess-board,:root.cm-focus-mode .board{visibility:visible!important;position:relative!important;z-index:2}
+  :root.cm-focus-mode wc-chess-board,:root.cm-focus-mode chess-board,:root.cm-focus-mode .board{visibility:visible!important;position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(92vmin,720px)!important;height:min(92vmin,720px)!important;max-width:92vw!important;max-height:92vh!important;aspect-ratio:1/1!important;margin:0!important;z-index:2147482999!important}
   :root.cm-focus-mode #chess-mods-trigger{visibility:visible!important}
   :root.cm-focus-mode #chess-mods-panel{visibility:hidden}
   :root.cm-focus-mode #chess-mods-panel.open{visibility:visible}
