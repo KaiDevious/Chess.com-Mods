@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chess.com Mods
 // @namespace    https://github.com/KaiDevious/Chess.com-Mods
-// @version      0.1.4
+// @version      0.1.5
 // @description  Unified Chess.com Mods manager and module loader.
 // @match        https://www.chess.com/*
 // @match        https://chess.com/*
@@ -236,11 +236,12 @@
         trigger.lastElementChild.textContent = "⌄";
         return;
       }
-      if (e.key.toLowerCase() === "a" && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey && !isTypingTarget(e.target)) {
+      if ((e.code === "KeyA" || e.key?.toLowerCase() === "a") && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey && !isTypingTarget(e.target)) {
         e.preventDefault();
+        e.stopPropagation();
         togglePanel();
       }
-    });
+    }, true);
     // Standard gamepad mapping: button 0 is the A / bottom face button.
     let gamepadAWasPressed = false;
     const pollGamepadA = () => {
