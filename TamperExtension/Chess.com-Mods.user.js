@@ -238,6 +238,8 @@
   #chess-mods-panel .cm-existing{margin-top:13px}
   #chess-mods-panel .cm-foot{flex:none;display:flex;justify-content:space-between;gap:10px;padding:11px 20px;background:#091321;border-top:1px solid #ffffff12;color:#7189a2;font-size:9px}
   #chess-mods-panel .cm-legacy-grid{margin-top:14px}
+  #chess-mods-panel .cm-page[data-page="tools"] .cm-feature-grid{display:grid!important;visibility:visible!important;opacity:1!important;min-height:1px}
+  #chess-mods-panel .cm-page[data-page="tools"] .cm-feature-card{display:block!important;visibility:visible!important;opacity:1!important}
   #chess-mods-trigger.cm-floating{position:fixed;z-index:2147483001;top:12px;right:16px}
   #chess-mods-trigger{border-radius:9px!important;background:linear-gradient(120deg,#176b9e,#153a66)!important;border:1px solid #48a9d5!important;color:white!important}
   #chess-mods-panel .cm-wrap[data-layout="compact"]{width:min(760px,95vw)}
