@@ -559,25 +559,62 @@
       "import-settings":()=>{const raw=prompt("Paste exported settings JSON:");if(!raw)return;try{const d=JSON.parse(raw);if(d.features&&typeof d.features==="object")features={...featureDefaults,...d.features};if(d.settings&&typeof d.settings==="object")settings={...defaults,...d.settings};saveFeatures();save();alert("Imported. Reloading.");location.reload();}catch{alert("Invalid settings JSON.");}},
       "shortcuts":()=>alert("Chess Menu shortcuts:\nA — Toggle menu\nGamepad button 0 — Toggle menu."),
       "move-hints":()=>{
+        if(window.__CM_MOVE_HINTS__?.active){window.__CM_MOVE_HINTS__.stop();return;}
         if(document.getElementById("cm-move-hints-warning"))return;
-        const overlay=document.createElement("div");
-        overlay.id="cm-move-hints-warning";
-        overlay.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.94);display:grid;place-items:center;padding:24px;color:#fff;font:16px/1.5 system-ui,sans-serif";
-        const box=document.createElement("div");
-        box.style.cssText="width:min(620px,94vw);padding:30px;border:2px solid #ef4444;border-radius:16px;background:#171717;box-shadow:0 20px 80px #000";
+        const warning=document.createElement("div");warning.id="cm-move-hints-warning";
+        warning.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.96);display:grid;place-items:center;padding:24px;color:#fff;font:16px/1.5 system-ui,sans-serif";
+        const box=document.createElement("div");box.style.cssText="width:min(620px,94vw);padding:30px;border:2px solid #ef4444;border-radius:16px;background:#171717;box-shadow:0 20px 80px #000";
         const heading=document.createElement("h1");heading.textContent="WARNING";heading.style.cssText="margin:0 0 18px;color:#f87171;font-size:30px";
         const message=document.createElement("p");message.textContent="If you use this Mod in online human matches, you do so entirely at your own risk. Chess Menu is not responsible for account restrictions, suspensions, or permanent bans resulting from your use. You accept full responsibility.";message.style.cssText="font-size:18px;margin:0 0 24px";
-        const note=document.createElement("p");note.textContent="Move Hints will only activate in computer/bot games, puzzles, and lessons. It will remain disabled in human matches.";note.style.cssText="color:#fca5a5;margin:0 0 24px";
+        const note=document.createElement("p");note.textContent="Move Hints is restricted to computer/bot games, puzzles, and lessons. It will not run in human-vs-human games.";note.style.cssText="color:#fca5a5;margin:0 0 24px";
         const actions=document.createElement("div");actions.style.cssText="display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap";
-        const off=document.createElement("button");off.type="button";off.textContent="Turn Off";off.style.cssText="padding:12px 20px;border:1px solid #666;border-radius:9px;background:#292929;color:#fff;font-weight:700;cursor:pointer";off.addEventListener("click",()=>overlay.remove());
-        const go=document.createElement("button");go.type="button";go.textContent="Continue";go.style.cssText="padding:12px 20px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer";go.addEventListener("click",()=>{
-          overlay.remove();
+        const off=document.createElement("button");off.type="button";off.textContent="Turn Off";off.style.cssText="padding:12px 20px;border:1px solid #666;border-radius:9px;background:#292929;color:#fff;font-weight:700;cursor:pointer";off.addEventListener("click",()=>warning.remove());
+        const go=document.createElement("button");go.type="button";go.textContent="Continue";go.style.cssText="padding:12px 20px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer";
+        go.addEventListener("click",async()=>{
+          warning.remove();
           const path=location.pathname;
-          const allowed=/^\/play\/(computer|bot)(\/|$)/i.test(path)||/^\/puzzles?(\/|$)/i.test(path)||/^\/lessons?(\/|$)/i.test(path);
-          if(!allowed){alert("Move Hints is disabled here. Open a computer/bot game, puzzle, or lesson.");return;}
-          alert("Move Hints confirmation accepted. The hint-highlighting engine is not active yet; no moves will be made.");
+          const bot=/^\/play\/(computer|bot)(\/|$)/i.test(path);
+          const training=/^\/puzzles?(\/|$)/i.test(path)||/^\/lessons?(\/|$)/i.test(path);
+          if(!bot&&!training){alert("Move Hints is disabled here. Open a computer/bot game, puzzle, or lesson.");return;}
+          const board=document.querySelector("wc-chess-board, chess-board");
+          if(!board){alert("Move Hints could not find the chessboard. Open a supported game or training position first.");return;}
+          const state={active:true,board,timer:0,worker:null,overlay:null,status:null,thinking:false,lastFen:"",closed:false,originalPosition:board.style.position};
+          window.__CM_MOVE_HINTS__=state;
+          const stop=()=>{state.closed=true;clearInterval(state.timer);state.overlay?.remove();state.status?.remove();state.worker?.terminate();if(state.board.style.position==="relative")state.board.style.position=state.originalPosition;state.active=false;};
+          state.stop=stop;
+          const css=document.createElement("style");css.id="cm-move-hints-style";css.textContent="#cm-move-hints-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:35}#cm-move-hints-status{position:fixed;z-index:2147483646;bottom:18px;left:50%;transform:translateX(-50%);padding:9px 14px;border:1px solid #60a5fa;border-radius:10px;background:#101827ed;color:#eff6ff;font:600 13px system-ui;box-shadow:0 8px 28px #0008}";document.head.appendChild(css);state.css=css;
+          state.overlay=document.createElementNS("http://www.w3.org/2000/svg","svg");state.overlay.id="cm-move-hints-svg";state.overlay.setAttribute("viewBox","0 0 100 100");state.overlay.setAttribute("preserveAspectRatio","none");
+          if(getComputedStyle(board).position==="static")board.style.position="relative";board.appendChild(state.overlay);
+          state.status=document.createElement("div");state.status.id="cm-move-hints-status";state.status.textContent="Move Hints: loading chess rules…";document.body.appendChild(state.status);
+          const getFen=()=>{try{const a=[board.game?.getFEN?.(),board.getFEN?.(),board.game?.fen,board.getAttribute("fen"),board.getAttribute("data-fen")];return a.find(x=>typeof x==="string"&&x.split(" ").length>=4)||"";}catch{return "";}};
+          const clear=()=>{state.overlay.innerHTML="";};
+          const color=()=>{try{const x=board.game?.getPlayingAs?.()??board.getPlayingAs?.();if(typeof x==="string"&&/black|^b$/i.test(x))return "b";if(typeof x==="string"&&/white|^w$/i.test(x))return "w";if(x===2)return "b";if(x===1)return "w";}catch{}const c=document.querySelector(".clock-bottom");return c?.classList.contains("clock-black")?"b":c?.classList.contains("clock-white")?"w":board.classList.contains("flipped")?"b":"w";};
+          const draw=(from,to,side)=>{const pos=sq=>{const f=sq.charCodeAt(0)-97,r=Number(sq[1])-1,x=side==="b"?7-f:f,y=side==="b"?r:7-r;return{x:x*12.5,y:y*12.5};};const a=pos(from),b=pos(to);state.overlay.innerHTML='<rect x="'+(a.x+0.7)+'" y="'+(a.y+0.7)+'" width="11.1" height="11.1" rx="1.5" fill="#22c55e" fill-opacity=".22" stroke="#86efac" stroke-width=".8"/><rect x="'+(b.x+0.7)+'" y="'+(b.y+0.7)+'" width="11.1" height="11.1" rx="1.5" fill="#3b82f6" fill-opacity=".28" stroke="#93c5fd" stroke-width=".9"/>';};
+          const loadScript=()=>new Promise((resolve,reject)=>{if(window.Chess)return resolve();const el=document.createElement("script");el.src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js";el.onload=resolve;el.onerror=()=>reject(Error("Could not load chess.js."));document.head.appendChild(el);});
+          const base="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/",fallback="https://unpkg.com/stockfish@19.0.2/bin/";
+          const boot='var base='+JSON.stringify(base)+';self.Module={locateFile:function(p){return base+p;}};try{importScripts('+JSON.stringify(base+"stockfish-19-single.js")+');}catch(e){base='+JSON.stringify(fallback)+';self.Module.locateFile=function(p){return base+p;};importScripts(base+"stockfish-19-single.js");}';
+          try{const url=URL.createObjectURL(new Blob([boot],{type:"text/javascript"}));state.worker=new Worker(url);URL.revokeObjectURL(url);}catch(e){stop();alert("Move Hints could not start its analysis worker.");return;}
+          let readyResolve;const ready=new Promise(resolve=>readyResolve=resolve);let pending=null;
+          state.worker.onmessage=e=>{const line=String(e.data||"").trim();if(line==="uciok"){state.worker.postMessage("setoption name Threads value 1");state.worker.postMessage("setoption name Hash value 48");state.worker.postMessage("isready");}else if(line==="readyok")readyResolve();else if(line.startsWith("bestmove ")){const cb=pending;pending=null;cb?.(line.split(/\s+/)[1]);}};
+          state.worker.onerror=()=>{state.status.textContent="Move Hints: engine failed to load.";};
+          state.worker.postMessage("uci");
+          try{await loadScript();await ready;}catch(e){stop();alert(e.message||"Move Hints failed to initialize.");return;}
+          if(state.closed)return;
+          const chess=new window.Chess();state.status.textContent="Move Hints active · green = piece to move · blue = destination · no automatic moves";
+          const update=()=>{
+            if(state.closed||state.thinking)return;
+            const fen=getFen();if(!fen){clear();state.status.textContent="Move Hints: waiting for position data…";return;}
+            const parts=fen.split(" "),isBot=/^\/play\/(computer|bot)(\/|$)/i.test(location.pathname);
+            if(isBot&&parts[1]!==color()){clear();state.status.textContent="Move Hints: waiting for your turn…";state.lastFen=fen;return;}
+            if(fen===state.lastFen&&state.overlay.childElementCount)return;
+            if(!chess.load(fen)){clear();state.status.textContent="Move Hints: invalid position data.";return;}
+            state.lastFen=fen;state.thinking=true;clear();state.status.textContent="Move Hints: analyzing…";
+            pending=uci=>{if(state.closed)return;state.thinking=false;if(!uci||uci==="(none)"||getFen()!==fen){state.status.textContent="Move Hints: no suggestion available.";return;}const move=chess.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"});if(move){const orientation=color();draw(move.from,move.to,orientation);state.status.textContent="Move Hints · green: "+move.from+" · blue: "+move.to+" · play manually";}};
+            state.worker.postMessage("stop");state.worker.postMessage("position fen "+fen);state.worker.postMessage("go movetime 900");
+          };
+          update();state.timer=setInterval(update,850);
         });
-        actions.append(off,go);box.append(heading,message,note,actions);overlay.append(box);document.body.append(overlay);
+        actions.append(off,go);box.append(heading,message,note,actions);warning.append(box);document.body.append(warning);
       }
     };
     modEntries.forEach(([id])=>{const slug=id.slice(4),btn=panel.querySelector("#mod-"+slug);btn?.addEventListener("click",()=>modHandlers[slug]?.(btn));});
