@@ -362,7 +362,25 @@
     const close=()=>{panelOpen=false;panel.classList.remove("open");document.getElementById("chess-mods-trigger")?.setAttribute("aria-expanded","false");};
     panel.querySelector("#cm-guide-close").addEventListener("click",close);
     const pages=[...panel.querySelectorAll(".cm-page")],tabs=[...panel.querySelectorAll(".cm-blade")];
-    const showPage=id=>{tabs.forEach(b=>b.classList.toggle("active",b.dataset.page===id));pages.forEach(p=>p.classList.toggle("active",p.dataset.page===id));};
+    const showPage=id=>{
+      tabs.forEach(button=>{
+        const selected=button.dataset.page===id;
+        button.classList.toggle("active",selected);
+        button.setAttribute("aria-current",selected?"page":"false");
+      });
+      pages.forEach(page=>{
+        const selected=page.dataset.page===id;
+        page.classList.toggle("active",selected);
+        page.style.setProperty("display",selected?"block":"none","important");
+        page.setAttribute("aria-hidden",String(!selected));
+      });
+    };
+    showPage("home");
+    tabs.forEach(button=>button.addEventListener("click",event=>{
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      showPage(button.dataset.page);
+    },true));
     // Capture section clicks before Chess.com site handlers can interfere.
     panel.addEventListener("click",event=>{
       const tab=event.target.closest(".cm-blade[data-page]");
